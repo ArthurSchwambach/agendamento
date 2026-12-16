@@ -293,7 +293,7 @@
     const pass = document.getElementById("admin-pass").value;
     const erroEl = document.getElementById("admin-login-erro");
 
-    if (user === "admin" && pass === "admin") {
+    if (user === "admin" && pass === "leo@vikings") {
       state.isAdmin = true;
       sessionStorage.setItem("vikings_admin", "1");
       erroEl.classList.add("hidden");
