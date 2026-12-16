@@ -650,7 +650,7 @@ h3 {
   padding-top: 8px;
 }
 
-/* Modals (Bottom sheet on mobile, centered dialog on desktop) */
+/* Modals (Upper-anchored on mobile so virtual keyboard never covers inputs, centered on desktop) */
 .overlay {
   position: fixed;
   inset: 0;
@@ -663,36 +663,34 @@ h3 {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
-  width: 100%;
-  max-width: 440px;
+  top: 8dvh;
+  bottom: auto;
+  width: calc(100% - 24px);
+  max-width: 420px;
   margin: 0 auto;
   background-color: var(--surface);
   border: 1px solid var(--border-strong);
-  border-bottom: none;
-  border-radius: 20px 20px 0 0;
-  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 16px;
+  padding: 20px 18px;
   z-index: 100;
-  max-height: 90dvh;
+  max-height: 82dvh;
   overflow-y: auto;
-  animation: sheetUp 0.2s ease-out;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  animation: modalMobileIn 0.18s ease-out;
 }
 
 @media (min-width: 520px) {
   .modal {
     top: 50%;
-    bottom: auto;
     transform: translateY(-50%);
-    border-bottom: 1px solid var(--border-strong);
-    border-radius: 16px;
     padding: 22px 20px;
     animation: modalFade 0.18s ease-out;
   }
 }
 
-@keyframes sheetUp {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes modalMobileIn {
+  from { transform: translateY(-10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 @keyframes modalFade {
