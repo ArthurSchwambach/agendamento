@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Agendamento Vikings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <!-- Página Inicial -->
+    <section id="pagina-inicial" class="view view-home">
+      <header class="brand-header">
+        <div class="brand-mark" aria-hidden="true">V</div>
+        <div>
+          <h1>Agendamento Vikings</h1>
+          <p class="subtitle">Escolha seu horário em segundos</p>
+        </div>
+      </header>
+
+      <div class="home-actions">
+        <button type="button" class="btn btn-primary btn-lg" onclick="mostrarPagina('horarios')">
+          <span>Ver horários</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-lg" onclick="mostrarPagina('minhas-reservas')">
+          <span>Minhas reservas</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <footer class="home-footer">
+        <button type="button" id="admin-button" class="btn-ghost-sm" onclick="mostrarLoginAdmin()" aria-label="Acesso do barbeiro">
+          Área do barbeiro
+        </button>
+      </footer>
+    </section>
+
+    <!-- Página: Ver Horários -->
+    <section id="pagina-horarios" class="view hidden">
+      <header class="view-header">
+        <button type="button" class="icon-btn" onclick="mostrarPagina('inicial')" aria-label="Voltar">←</button>
+        <div>
+          <h2>Horários</h2>
+          <p class="subtitle" id="subtitulo-horarios">Selecione uma data</p>
+        </div>
+      </header>
+
+      <div class="date-card">
+        <label for="calendario-input" class="field-label">Data</label>
+        <input type="text" id="calendario-input" class="date-input" placeholder="Selecione uma data" readonly>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><i class="dot dot-available"></i> Disponível</span>
+        <span class="legend-item"><i class="dot dot-reserved"></i> Reservado</span>
+      </div>
+
+      <div id="horarios" class="horarios-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Página: Minhas Reservas -->
+    <section id="pagina-minhas-reservas" class="view hidden">
+      <header class="view-header">
+        <button type="button" class="icon-btn" onclick="mostrarPagina('inicial')" aria-label="Voltar">←</button>
+        <div>
+          <h2>Minhas reservas</h2>
+          <p class="subtitle">Toque em uma reserva para cancelar</p>
+        </div>
+      </header>
+
+      <div id="lista-reservas" class="reservas-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Página: Admin Visualização -->
+    <section id="pagina-admin" class="view hidden">
+      <header class="view-header">
+        <button type="button" class="icon-btn" onclick="sairAdmin()" aria-label="Sair do painel">←</button>
+        <div>
+          <h2>Painel do barbeiro</h2>
+          <p class="subtitle">Gerencie agenda e reservas</p>
+        </div>
+      </header>
+
+      <div class="date-card">
+        <label for="calendario-admin-input" class="field-label">Data</label>
+        <input type="text" id="calendario-admin-input" class="date-input" placeholder="Selecione uma data" readonly>
+      </div>
+
+      <div id="admin-resumo" class="stats-bar hidden">
+        <div class="stat-pill">
+          <span class="stat-label">Livres</span>
+          <strong id="stat-livres">0</strong>
+        </div>
+        <div class="stat-pill stat-pill-reserved">
+          <span class="stat-label">Reservados</span>
+          <strong id="stat-reservados">0</strong>
+        </div>
+      </div>
+
+      <div id="horarios-admin" class="horarios-grid" aria-live="polite"></div>
+
+      <div class="admin-footer-actions">
+        <button type="button" class="btn btn-primary" onclick="mostrarPagina('admin-criar')">Criar / editar horários</button>
+        <button type="button" class="btn btn-secondary" onclick="sairAdmin()">Sair</button>
+      </div>
+    </section>
+
+    <!-- Página: Admin Criar Horários -->
+    <section id="pagina-admin-criar" class="view hidden">
+      <header class="view-header">
+        <button type="button" class="icon-btn" onclick="mostrarPagina('admin')" aria-label="Voltar">←</button>
+        <div>
+          <h2>Criar horários</h2>
+          <p class="subtitle">Ative os horários desejados</p>
+        </div>
+      </header>
+
+      <div class="date-card">
+        <label for="data-criacao-input" class="field-label">Data</label>
+        <input type="text" id="data-criacao-input" class="date-input" placeholder="Selecione uma data" readonly>
+      </div>
+
+      <div class="toolbar-row">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="marcarTodosHorarios()">Marcar todos</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="desmarcarTodosHorarios()">Limpar seleção</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalHorarioPersonalizado()">+ Horário</button>
+      </div>
+
+      <div id="botoes-horarios" class="horarios-grid"></div>
+
+      <div class="admin-footer-actions">
+        <button type="button" class="btn btn-primary" onclick="salvarHorarios()">Salvar horários</button>
+        <button type="button" class="btn btn-secondary" onclick="preencherSemana()">Replicar próximos 6 dias</button>
+        <button type="button" class="btn btn-danger-outline" onclick="limparDia()">Limpar todos do dia</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlay único para modais -->
+  <div id="modal-overlay" class="overlay hidden" onclick="fecharModal()"></div>
+
+  <!-- Modal: Login Admin -->
+  <div id="admin-login" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-login-titulo">
+    <div class="modal-header">
+      <h3 id="admin-login-titulo">Área do barbeiro</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <form id="form-admin-login" onsubmit="event.preventDefault(); loginAdmin();">
+      <div class="field">
+        <label for="admin-user" class="field-label">Usuário</label>
+        <input type="text" id="admin-user" autocomplete="username" placeholder="Usuário" required>
+      </div>
+      <div class="field">
+        <label for="admin-pass" class="field-label">Senha</label>
+        <input type="password" id="admin-pass" autocomplete="current-password" placeholder="Senha" required>
+      </div>
+      <p id="admin-login-erro" class="inline-error hidden"></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Reservar Horário (Cliente ou Encaixe Admin) -->
+  <div id="reserva-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reserva-modal-titulo">
+    <div class="modal-header">
+      <div>
+        <h3 id="reserva-modal-titulo">Reservar horário</h3>
+        <p id="reserva-modal-subtitulo" class="modal-sub"></p>
+      </div>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <form id="form-reserva" onsubmit="event.preventDefault(); confirmarReserva();">
+      <div class="field">
+        <label for="cliente-nome" class="field-label">Nome</label>
+        <input type="text" id="cliente-nome" autocomplete="name" placeholder="Seu nome" maxlength="60" required>
+      </div>
+      <div class="field">
+        <label for="cliente-telefone" class="field-label">WhatsApp / Telefone</label>
+        <input type="tel" id="cliente-telefone" autocomplete="tel" inputmode="numeric" placeholder="(27) 99999-9999" maxlength="15" required>
+      </div>
+      <div class="field">
+        <label for="forma-pagamento" class="field-label">Forma de pagamento</label>
+        <select id="forma-pagamento" required>
+          <option value="">Selecione</option>
+          <option value="PIX">PIX</option>
+          <option value="Cartão">Cartão</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <p id="reserva-erro" class="inline-error hidden"></p>
+      <div class="modal-actions">
+        <button type="submit" id="btn-confirmar-reserva" class="btn btn-primary">Confirmar reserva</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: WhatsApp (Pós-Reserva ou Pós-Cancelamento) -->
+  <div id="whatsapp-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="whatsapp-titulo">
+    <div class="modal-header">
+      <h3 id="whatsapp-titulo">Reserva confirmada</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <p id="whatsapp-mensagem" class="modal-text"></p>
+    <div id="whatsapp-resumo" class="info-box hidden"></div>
+    <div class="modal-actions">
+      <a id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" onclick="fecharModal()">Enviar no WhatsApp</a>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal()">Agora não</button>
+    </div>
+  </div>
+
+  <!-- Modal: Info Reserva (Admin) -->
+  <div id="info-reserva-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-reserva-titulo">
+    <div class="modal-header">
+      <h3 id="info-reserva-titulo">Detalhes da reserva</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <div class="info-box">
+      <div class="info-row"><span>Data</span><strong id="info-data"></strong></div>
+      <div class="info-row"><span>Horário</span><strong id="info-horario"></strong></div>
+      <div class="info-row"><span>Cliente</span><strong id="info-nome"></strong></div>
+      <div class="info-row"><span>Telefone</span><strong id="info-telefone"></strong></div>
+      <div class="info-row"><span>Pagamento</span><strong id="info-pagamento"></strong></div>
+    </div>
+    <div class="modal-actions">
+      <a id="info-whatsapp-cliente" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Chamar cliente no WhatsApp</a>
+      <button type="button" class="btn btn-danger" onclick="pedirConfirmacaoLiberarAdmin()">Liberar horário</button>
+      <button type="button" class="btn btn-danger-outline" onclick="pedirConfirmacaoRemoverAdmin()">Excluir horário</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal: Ações do Horário Disponível (Admin) -->
+  <div id="admin-slot-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-slot-titulo">
+    <div class="modal-header">
+      <div>
+        <h3 id="admin-slot-titulo">Horário disponível</h3>
+        <p id="admin-slot-subtitulo" class="modal-sub"></p>
+      </div>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <p class="modal-text">O que deseja fazer com este horário?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="abrirReservaManualAdmin()">Reservar manualmente (encaixe)</button>
+      <button type="button" class="btn btn-danger-outline" onclick="pedirConfirmacaoRemoverAdmin()">Remover horário</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Horário Personalizado (Admin) -->
+  <div id="custom-time-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="custom-time-titulo">
+    <div class="modal-header">
+      <h3 id="custom-time-titulo">Adicionar horário</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <form onsubmit="event.preventDefault(); confirmarHorarioPersonalizado();">
+      <div class="field">
+        <label for="custom-time-input" class="field-label">Horário (HH:MM)</label>
+        <input type="time" id="custom-time-input" required>
+      </div>
+      <p id="custom-time-erro" class="inline-error hidden"></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Confirmação -->
+  <div id="confirmacao-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmacao-titulo">
+    <div class="modal-header">
+      <h3 id="confirmacao-titulo">Confirmar</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <p id="confirmacao-mensagem" class="modal-text"></p>
+    <div class="modal-actions">
+      <button type="button" id="confirmacao-botao" class="btn btn-danger" onclick="confirmarAcao()">Confirmar</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal: Mensagem -->
+  <div id="mensagem-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mensagem-titulo">
+    <div class="modal-header">
+      <h3 id="mensagem-titulo">Aviso</h3>
+      <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    </div>
+    <p id="mensagem-conteudo" class="modal-text"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="fecharModal()">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Bibliotecas externas -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
