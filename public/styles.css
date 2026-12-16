@@ -195,9 +195,15 @@ h3 {
   margin-top: 6px;
 }
 
+.home-contact {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
 .home-footer {
   margin-top: auto;
-  padding-top: 32px;
+  padding-top: 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
