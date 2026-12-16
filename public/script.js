@@ -10,7 +10,7 @@
     appId: "1:536488471750:web:d1a8901428fd00e047fbc7",
   };
 
-  const BARBER_WHATSAPP = "5527997563197";
+  const BARBER_WHATSAPP = "5527988866867";
   const DEFAULT_SLOTS = [
     "08:00", "09:00", "10:00", "11:00",
     "13:00", "14:00", "15:00", "16:00", "17:00", "18:00",
@@ -509,7 +509,7 @@
 
         mostrarModalWhatsApp({
           titulo: "Reserva confirmada",
-          mensagem: "Seu horário está garantido. Envie a confirmação no WhatsApp do barbeiro:",
+          mensagem: "Seu horário está garantido. Envie a confirmação no WhatsApp do Leandro:",
           resumoLinhas: [
             ["Data", `${dataFmt} (${diaSemana})`],
             ["Horário", horaFmt],
@@ -676,12 +676,12 @@
 
       mostrarModalWhatsApp({
         titulo: "Reserva cancelada",
-        mensagem: "Sua reserva foi cancelada com sucesso. Que tal avisar o barbeiro no WhatsApp?",
+        mensagem: "Sua reserva foi cancelada com sucesso. Que tal avisar o Leandro no WhatsApp?",
         resumoLinhas: [
           ["Data", `${dataFmt} (${diaSemana})`],
           ["Horário", horaFmt],
         ],
-        textoBotao: "Comunicar o barbeiro",
+        textoBotao: "Avisar o Leandro",
         url: buildWhatsAppUrl(BARBER_WHATSAPP, msgCancel),
       });
     } catch (error) {
