@@ -97,8 +97,16 @@
     return String(phone || "").replace(/\D/g, "");
   }
 
+  function normalizePhone(phone) {
+    let digits = sanitizePhone(phone);
+    if (digits.startsWith("55") && digits.length >= 12) {
+      digits = digits.slice(2);
+    }
+    return digits;
+  }
+
   function formatPhoneInput(value) {
-    const digits = sanitizePhone(value).slice(0, 11);
+    const digits = normalizePhone(value).slice(0, 11);
     if (digits.length <= 2) return digits;
     if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
     if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
@@ -225,6 +233,10 @@
       carregarHorariosDisponiveis();
     } else if (pagina === "minhas-reservas") {
       document.getElementById("pagina-minhas-reservas").classList.remove("hidden");
+      const buscaInput = document.getElementById("busca-telefone");
+      if (buscaInput && !buscaInput.value) {
+        buscaInput.value = localStorage.getItem("vikings_last_phone") || "";
+      }
       carregarMinhasReservas();
     } else if (pagina === "admin") {
       if (!state.isAdmin) {
@@ -490,10 +502,27 @@
     }
   }
 
-  // Cliente: Minhas Reservas
-  async function carregarMinhasReservas() {
+  // Cliente: Minhas Reservas (por aparelho ou busca por telefone)
+  function buscarReservasPorTelefone() {
+    const input = document.getElementById("busca-telefone");
+    const digits = normalizePhone(input ? input.value : "");
+    if (digits.length > 0 && digits.length < 10) {
+      mostrarMensagem("Telefone inválido", "Digite o número com DDD (ex: 27 99756-3197).");
+      return;
+    }
+    if (digits.length >= 10) {
+      localStorage.setItem("vikings_last_phone", formatPhoneInput(digits));
+    }
+    carregarMinhasReservas(digits);
+  }
+
+  async function carregarMinhasReservas(telefoneFiltro = null) {
     const lista = document.getElementById("lista-reservas");
-    lista.innerHTML = '<div class="empty-state">Carregando suas reservas...</div>';
+    lista.innerHTML = '<div class="empty-state">Carregando reservas...</div>';
+
+    const inputEl = document.getElementById("busca-telefone");
+    const phoneDigits =
+      telefoneFiltro !== null ? telefoneFiltro : normalizePhone(inputEl ? inputEl.value : "");
 
     try {
       const todayStr = formatFirestoreDate(new Date());
@@ -507,7 +536,13 @@
         const data = doc.data() || {};
         Object.keys(data).forEach((time) => {
           const slot = data[time];
-          if (slot && slot.reservado && slot.clienteId === state.currentUser) {
+          if (!slot || !slot.reservado) return;
+
+          const matchUser = slot.clienteId === state.currentUser;
+          const matchPhone =
+            phoneDigits.length >= 10 && normalizePhone(slot.telefone) === phoneDigits;
+
+          if (phoneDigits.length >= 10 ? matchPhone : matchUser) {
             minhas.push({ date: doc.id, time, ...slot });
           }
         });
@@ -516,7 +551,10 @@
       minhas.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
       if (minhas.length === 0) {
-        lista.innerHTML = '<div class="empty-state">Você não tem reservas ativas.</div>';
+        lista.innerHTML =
+          phoneDigits.length >= 10
+            ? `<div class="empty-state">Nenhuma reserva encontrada para ${formatPhoneInput(phoneDigits)}.</div>`
+            : '<div class="empty-state">Nenhuma reserva neste aparelho. Digite seu telefone acima para buscar.</div>';
         return;
       }
 
@@ -530,7 +568,7 @@
             "Cancelar reserva",
             `Deseja cancelar o horário de ${formatDisplayDate(item.date)} às ${formatTimeDisplay(item.time)}?`,
             "Sim, cancelar",
-            () => cancelarReserva(item)
+            () => cancelarReserva(item, phoneDigits)
           );
         };
 
@@ -559,17 +597,18 @@
     }
   }
 
-  async function cancelarReserva(item) {
+  async function cancelarReserva(item, phoneDigits = "") {
     try {
       const docRef = db.collection("horarios").doc(item.date);
       const doc = await docRef.get();
+      const slot = doc.exists ? doc.data()[item.time] : null;
+      const isOwner =
+        slot &&
+        slot.reservado &&
+        (slot.clienteId === state.currentUser ||
+          (phoneDigits.length >= 10 && normalizePhone(slot.telefone) === phoneDigits));
 
-      if (
-        !doc.exists ||
-        !doc.data()[item.time] ||
-        !doc.data()[item.time].reservado ||
-        doc.data()[item.time].clienteId !== state.currentUser
-      ) {
+      if (!isOwner) {
         mostrarMensagem("Reserva não encontrada", "Esta reserva já foi cancelada ou removida.");
         carregarMinhasReservas();
         return;
@@ -1031,6 +1070,13 @@
       });
     }
 
+    const buscaTelInput = document.getElementById("busca-telefone");
+    if (buscaTelInput) {
+      buscaTelInput.addEventListener("input", (e) => {
+        e.target.value = formatPhoneInput(e.target.value);
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") fecharModal();
     });
@@ -1084,6 +1130,7 @@
   window.fecharModal = fecharModal;
   window.confirmarAcao = confirmarAcao;
   window.confirmarReserva = confirmarReserva;
+  window.buscarReservasPorTelefone = buscarReservasPorTelefone;
   window.abrirReservaManualAdmin = abrirReservaManualAdmin;
   window.pedirConfirmacaoLiberarAdmin = pedirConfirmacaoLiberarAdmin;
   window.pedirConfirmacaoRemoverAdmin = pedirConfirmacaoRemoverAdmin;

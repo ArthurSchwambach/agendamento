@@ -73,9 +73,17 @@
         <button type="button" class="icon-btn" onclick="mostrarPagina('inicial')" aria-label="Voltar">←</button>
         <div>
           <h2>Minhas reservas</h2>
-          <p class="subtitle">Toque em uma reserva para cancelar</p>
+          <p class="subtitle">Busque pelo seu telefone ou veja as deste aparelho</p>
         </div>
       </header>
+
+      <form class="search-card" onsubmit="event.preventDefault(); buscarReservasPorTelefone();">
+        <label for="busca-telefone" class="field-label">Telefone com DDD</label>
+        <div class="search-row">
+          <input type="tel" id="busca-telefone" inputmode="numeric" placeholder="(27) 99999-9999" maxlength="16">
+          <button type="submit" class="btn btn-primary btn-search">Buscar</button>
+        </div>
+      </form>
 
       <div id="lista-reservas" class="reservas-list" aria-live="polite"></div>
     </section>

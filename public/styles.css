@@ -291,11 +291,27 @@ h3 {
 }
 
 /* Date & Inputs */
-.date-card {
+.date-card,
+.search-card {
   background-color: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 12px 14px;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-row input {
+  flex: 1;
+}
+
+.btn-search {
+  width: auto;
+  padding: 0 18px;
+  flex-shrink: 0;
 }
 
 .field {
