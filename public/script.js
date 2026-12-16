@@ -72,30 +72,11 @@
     return formatFirestoreDate(d);
   }
 
-  function formatNextDayLabel(dateStr) {
-    const nextStr = addDays(dateStr, 1);
-    const [, m, d] = nextStr.split("-");
-    const weekday = parseFirestoreDate(nextStr).toLocaleDateString("pt-BR", {
-      weekday: "long",
-    });
-    return `${d}/${m} - ${weekday} →`;
-  }
-
-  function atualizarBotoesProximoDia() {
-    if (!state.selectedDate) return;
-    const label = formatNextDayLabel(state.selectedDate);
-    ["btn-next-horarios", "btn-next-admin", "btn-next-admin-criar"].forEach((id) => {
-      const btn = document.getElementById(id);
-      if (btn) btn.textContent = label;
-    });
-  }
-
   function avancarUmDia(contexto) {
     if (!state.selectedDate) return;
     const nextStr = addDays(state.selectedDate, 1);
     const nextDate = parseFirestoreDate(nextStr);
     state.selectedDate = nextStr;
-    atualizarBotoesProximoDia();
 
     if (contexto === "horarios") {
       calendarioInput.setDate(nextDate, false);
@@ -261,7 +242,6 @@
 
     const hoje = new Date();
     state.selectedDate = formatFirestoreDate(hoje);
-    atualizarBotoesProximoDia();
 
     if (pagina === "inicial") {
       document.getElementById("pagina-inicial").classList.remove("hidden");
@@ -1132,7 +1112,6 @@
       onChange: (dates) => {
         if (!dates[0]) return;
         state.selectedDate = formatFirestoreDate(dates[0]);
-        atualizarBotoesProximoDia();
         carregarHorariosDisponiveis();
       },
     });
@@ -1143,7 +1122,6 @@
       onChange: (dates) => {
         if (!dates[0]) return;
         state.selectedDate = formatFirestoreDate(dates[0]);
-        atualizarBotoesProximoDia();
         carregarHorariosAdmin();
       },
     });
@@ -1153,12 +1131,9 @@
       onChange: (dates) => {
         if (!dates[0]) return;
         state.selectedDate = formatFirestoreDate(dates[0]);
-        atualizarBotoesProximoDia();
         carregarBotoesCriacao();
       },
     });
-
-    atualizarBotoesProximoDia();
 
     if (window.location.hash === "#horarios") {
       mostrarPagina("horarios");

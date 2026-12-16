@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <main class="app">
@@ -75,7 +75,7 @@
         <label for="calendario-input" class="field-label">Data</label>
         <div class="date-row">
           <input type="text" id="calendario-input" class="date-input" placeholder="Selecione uma data" readonly>
-          <button type="button" id="btn-next-horarios" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('horarios')"></button>
+          <button type="button" id="btn-next-horarios" class="btn btn-next-day" onclick="avancarUmDia('horarios')">Ir para próximo dia →</button>
         </div>
       </div>
 
@@ -122,7 +122,7 @@
         <label for="calendario-admin-input" class="field-label">Data</label>
         <div class="date-row">
           <input type="text" id="calendario-admin-input" class="date-input" placeholder="Selecione uma data" readonly>
-          <button type="button" id="btn-next-admin" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('admin')"></button>
+          <button type="button" id="btn-next-admin" class="btn btn-next-day" onclick="avancarUmDia('admin')">Ir para próximo dia →</button>
         </div>
       </div>
 
@@ -159,7 +159,7 @@
         <label for="data-criacao-input" class="field-label">Data</label>
         <div class="date-row">
           <input type="text" id="data-criacao-input" class="date-input" placeholder="Selecione uma data" readonly>
-          <button type="button" id="btn-next-admin-criar" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('admin-criar')"></button>
+          <button type="button" id="btn-next-admin-criar" class="btn btn-next-day" onclick="avancarUmDia('admin-criar')">Ir para próximo dia →</button>
         </div>
       </div>
 
@@ -341,6 +341,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>
