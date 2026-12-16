@@ -56,7 +56,10 @@
 
       <div class="date-card">
         <label for="calendario-input" class="field-label">Data</label>
-        <input type="text" id="calendario-input" class="date-input" placeholder="Selecione uma data" readonly>
+        <div class="date-row">
+          <input type="text" id="calendario-input" class="date-input" placeholder="Selecione uma data" readonly>
+          <button type="button" id="btn-next-horarios" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('horarios')"></button>
+        </div>
       </div>
 
       <div class="legend">
@@ -100,7 +103,10 @@
 
       <div class="date-card">
         <label for="calendario-admin-input" class="field-label">Data</label>
-        <input type="text" id="calendario-admin-input" class="date-input" placeholder="Selecione uma data" readonly>
+        <div class="date-row">
+          <input type="text" id="calendario-admin-input" class="date-input" placeholder="Selecione uma data" readonly>
+          <button type="button" id="btn-next-admin" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('admin')"></button>
+        </div>
       </div>
 
       <div id="admin-resumo" class="stats-bar hidden">
@@ -134,7 +140,10 @@
 
       <div class="date-card">
         <label for="data-criacao-input" class="field-label">Data</label>
-        <input type="text" id="data-criacao-input" class="date-input" placeholder="Selecione uma data" readonly>
+        <div class="date-row">
+          <input type="text" id="data-criacao-input" class="date-input" placeholder="Selecione uma data" readonly>
+          <button type="button" id="btn-next-admin-criar" class="btn btn-secondary btn-next-day" onclick="avancarUmDia('admin-criar')"></button>
+        </div>
       </div>
 
       <div class="toolbar-row">
